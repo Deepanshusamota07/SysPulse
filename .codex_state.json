@@ -1,0 +1,19 @@
+{
+  "phase": "CLI",
+  "completed": [
+    "setup"
+  ],
+  "pending": [
+    "CLI",
+    "recovery",
+    "tests",
+    "docs",
+    "local verification",
+    "push"
+  ],
+  "last_verified_commit": "none",
+  "tests": "Git and ignore checks passed",
+  "blockers": [
+    "No configured remote"
+  ]
+}
