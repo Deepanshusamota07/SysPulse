@@ -1,8 +1,8 @@
 # SysPulse progress
 
-- **phase** recovery
-- **completed** setup, CLI
-- **pending** recovery, tests, docs, local verification, push
-- **last verified commit** 2dfdaa2e863f107ef7cf5ebccccf39be4c24c489
-- **tests** Probe,  status,  PID and log smoke passed
+- **phase** tests
+- **completed** setup, CLI, recovery
+- **pending** tests, docs, local verification, push
+- **last verified commit** ae81017c16f7a1d80b124e8c63dd55f8b57d4a62
+- **tests** Round trip and directory diff passed
 - **blockers** No configured remote

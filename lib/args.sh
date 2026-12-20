@@ -5,15 +5,19 @@ Usage: syspulse [options] COMMAND [arguments]
   status             Host, disk, memory, uptime and load
   watch PID          Sample process state and resource usage
   logs FILE TEXT     Find literal text in recent lines
+  follow FILE TEXT   Watch new matches through rotation
+  snapshot DIR       Archive a directory and report
+  list               Show snapshot IDs
+  restore ID NEWDIR  Verify and recover into a new directory
 Options:
   --config FILE   --color auto|always|never   --plain
   --interval SEC  --count N (0 = continuous watch)  --lines N
-  --quiet         --help
+  --quiet   --dry-run   --store ABSOLUTE_PATH   --help
 HELP
 }
 parse() {
     local config=${XDG_CONFIG_HOME:-$HOME/.config}/syspulse/config key
-    quiet=0 start= end=
+    dry=0 quiet=0 start= end=
     case ${1-} in
         --help|-h|help) usage; exit 0 ;;
         --config) (($# >= 2)) || die 2 'Missing config path'
@@ -22,9 +26,10 @@ parse() {
     esac
     while (($#)); do
         case $1 in
+            --dry-run) dry=1 ;;
             --quiet) quiet=1 ;;
             --plain) color=never ;;
-            --interval|--count|--lines|--color)
+            --interval|--count|--lines|--color|--store)
                 (($# >= 2)) || die 2 "Missing value for $1"
                 key=${1#--}
                 printf -v "$key" '%s' "$2"; shift ;;
@@ -43,7 +48,7 @@ parse() {
     if [[ $color == always ]]; then start=$'\033[36m'; end=$'\033[0m'; fi
     command=${1-}
     case $command:$# in
-        status:1|logs:3|watch:2) ;;
+        snapshot:2|restore:3|list:1|follow:3|status:1|logs:3|watch:2) ;;
         *) die 2 'Invalid command or arguments. Try --help' ;;
     esac
     shift
