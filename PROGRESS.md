@@ -1,8 +1,8 @@
 # SysPulse progress
 
-- **phase** docs
-- **completed** setup, CLI, recovery, tests
-- **pending** docs, local verification, push
-- **last verified commit** b7e28ec15956d102c632fbdf90a4558cf8e22dc9
-- **tests** 25 exit checks and integration assertions passed
+- **phase** local verification
+- **completed** setup, CLI, recovery, tests, docs
+- **pending** local verification, push
+- **last verified commit** f88a0870a5ac65e16527221fd6f6dba939ecc237
+- **tests** 25 checks,  config and README recovery example passed
 - **blockers** GitHub rejected push credentials

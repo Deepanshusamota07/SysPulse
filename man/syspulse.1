@@ -1,0 +1,80 @@
+.TH SYSPULSE 1
+.SH NAME
+syspulse \- inspect Linux hosts and recover directory snapshots
+.SH SYNOPSIS
+.B syspulse
+.RI "[options] command [arguments]"
+.SH COMMANDS
+.TP
+.B status
+Print hostname, kernel, architecture, root space available to ordinary users
+and available memory in MiB, uptime in seconds and one-minute load.
+Metrics reflect the visible procfs and may exceed container limits.
+.TP
+.B watch PID
+Sample UTC timestamp, PID, state, lifetime CPU percentage, resident KiB
+and command name. Sampling follows the numeric PID, which may be reused.
+.TP
+.B logs FILE TEXT
+Print recent lines containing literal, case-sensitive, nonempty text.
+.TP
+.B follow FILE TEXT
+Follow new matching lines by filename, retrying across rotation.
+Stop with Ctrl-C. Use trusted text logs as control characters pass through.
+.TP
+.B snapshot DIR
+Archive a directory and host report. Print the new UTC-based ID.
+Use a separate source and private store. Pause writers during capture.
+.TP
+.B list
+Print snapshot IDs in lexical order.
+.TP
+.B restore ID NEWDIR
+Check the archive and report against the stored SHA-256 manifest.
+Extract into a fresh directory outside the store with an existing parent.
+Use only trusted snapshots. Ownership and extended attributes are not restored.
+.SH OPTIONS
+Options precede the command. Flags override the configuration file.
+.TP
+.B \-\-config FILE
+Use this file instead of the default. Must come first.
+.TP
+.B \-\-store PATH
+Absolute store directory, owned by the caller with mode 0700.
+.TP
+.B \-\-count N
+Samples per watch, default 1, maximum 999999. Zero runs continuously.
+.TP
+.B \-\-interval SEC
+Seconds between samples, 1 through 99999, default 2.
+.TP
+.B \-\-lines N
+Search the last N lines, 1 through 999999, default 50.
+.TP
+.B \-\-color auto|always|never
+Auto colors terminals unless NO_COLOR is nonempty.
+.TP
+.B \-\-plain
+Disable color.
+.TP
+.B \-\-quiet
+Suppress ordinary output. Errors remain on standard error.
+.TP
+.B \-\-dry\-run
+Preview snapshot paths or verify a restore without writing.
+.TP
+.B \-h, \-\-help
+Show help.
+.SH FILES
+.I $XDG_CONFIG_HOME/syspulse/config
+defaults under ~/.config. Use one literal key=value per line without
+quotes or shell expansion. Keys are store, lines, count, interval and color.
+Start comments with #. Use decimal integers without leading zeros.
+.PP
+.I $XDG_STATE_HOME/syspulse
+defaults under ~/.local/state. Each ID contains data.tar.gz, status and
+SHA256SUMS. Full snapshots accumulate until manually removed.
+.SH EXIT STATUS
+0 success, 1 operational failure, 2 invalid input, 3 missing process
+or no log matches, 75 busy store. External program errors and signals
+may propagate other nonzero statuses.

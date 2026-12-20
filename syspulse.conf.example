@@ -1,0 +1,6 @@
+# Values are literal. Use an absolute store path without quotes.
+interval=2
+count=1
+lines=50
+color=auto
+#store=/srv/backups/pulse
