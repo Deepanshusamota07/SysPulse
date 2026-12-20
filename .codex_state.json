@@ -1,19 +1,19 @@
 {
-  "phase": "tests",
+  "phase": "docs",
   "completed": [
     "setup",
     "CLI",
-    "recovery"
+    "recovery",
+    "tests"
   ],
   "pending": [
-    "tests",
     "docs",
     "local verification",
     "push"
   ],
-  "last_verified_commit": "ae81017c16f7a1d80b124e8c63dd55f8b57d4a62",
-  "tests": "Round trip and directory diff passed",
+  "last_verified_commit": "7257590bd8ee0b2045cc7edd990d7ae7ab2509a9",
+  "tests": "make test passed with strict compiler warnings",
   "blockers": [
-    "No configured remote"
+    "GitHub rejected push credentials"
   ]
 }

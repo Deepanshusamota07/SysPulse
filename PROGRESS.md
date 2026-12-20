@@ -1,8 +1,8 @@
 # SysPulse progress
 
-- **phase** tests
-- **completed** setup, CLI, recovery
-- **pending** tests, docs, local verification, push
-- **last verified commit** ae81017c16f7a1d80b124e8c63dd55f8b57d4a62
-- **tests** Round trip and directory diff passed
-- **blockers** No configured remote
+- **phase** docs
+- **completed** setup, CLI, recovery, tests
+- **pending** docs, local verification, push
+- **last verified commit** 7257590bd8ee0b2045cc7edd990d7ae7ab2509a9
+- **tests** make test passed with strict compiler warnings
+- **blockers** GitHub rejected push credentials
