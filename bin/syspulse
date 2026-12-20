@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+export LC_ALL=C
+root=$(dirname "$(dirname "$(realpath -- "$0")")")
+die() { printf 'syspulse: %s\n' "$2" >&2; exit "$1"; }
+say() { if ((!quiet)); then printf '%s%s%s\n' "$start" "$*" "$end"; fi; }
+for module in config args metrics logs; do
+    source "$root/lib/$module.sh"
+done
+parse "$@"
+case $command in
+    status) metrics ;;
+    watch) watch_pid "${params[0]}" ;;
+    logs) scan_log "${params[@]}" ;;
+esac
