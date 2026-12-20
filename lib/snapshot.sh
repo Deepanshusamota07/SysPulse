@@ -1,8 +1,14 @@
 id_pattern='^[0-9]{8}T[0-9]{6}Z-[a-zA-Z0-9]{8}$'
 
+# Preserve trailing newlines that command substitution would strip.
+canonical() {
+    IFS= read -r -d '' "$1" < <(realpath -z "$2" -- "$3") ||
+        die 1 'Cannot resolve path'
+}
+
 resolve_store() {
     [[ $store == /* ]] || die 2 'Store must be absolute'
-    store=$(realpath -m -- "$store")
+    canonical store -m "$store"
     [[ $store != / ]] || die 2 'Unsafe store'
 }
 
@@ -24,7 +30,7 @@ snapshot() {
     local src id
     resolve_store
     [[ -d $1 ]] || die 1 'Expected a source directory'
-    src=$(realpath -e -- "$1")
+    canonical src -e "$1"
     [[ $src != / && $store/ != "$src/"* && $src/ != "$store/"* ]] ||
         die 2 'Source and store must be separate'
     if ((dry)); then say "Would archive $src into $store"; return; fi
@@ -58,8 +64,10 @@ restore() {
     dir=$store/$1
     [[ -d $dir && ! -L $dir ]] || die 1 'Snapshot unavailable'
     [[ -n $2 && ! -e $2 && ! -L $2 ]] || die 1 'Destination must be new'
-    dest=$(realpath -m -- "$2")
-    parent=$(dirname -- "$dest")
+    canonical dest -m "$2"
+    parent=${dest%/*}
+    parent=${parent:-/}
+    [[ ! -e $dest && ! -L $dest ]] || die 1 'Destination exists'
     [[ -d $parent && $dest/ != "$store/"* ]] || die 2 'Invalid destination'
     (cd "$dir" && sha256sum data.tar.gz status | cmp -s - SHA256SUMS) ||
         die 1 'Snapshot integrity check failed'

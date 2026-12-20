@@ -1,22 +1,30 @@
 validate_log() {
-    [[ -f $1 && -r $1 ]] || die 1 "Cannot read log $1"
+    [[ -f $1 && -r $1 && $1 != - ]] || die 1 "Cannot read log $1"
     [[ -n $2 && $2 != *$'\n'* ]] || die 2 'Expected single-line text'
 }
 
+match_lines() {
+    local line found=3
+    while IFS= read -r line || [[ -n $line ]]; do
+        if [[ $line == *"$1"* ]]; then
+            say "$line"
+            found=0
+        fi
+    done
+    return "$found"
+}
+
 scan_log() {
-    local matches rc
+    local -a result
     validate_log "$@"
-    matches=$(tail -n "$lines" -- "$1" | grep -aF -- "$2") || {
-        rc=$?
-        ((rc == 1)) && return 3
-        return 1
+    tail -n "$lines" -- "$1" | match_lines "$2" || {
+        result=("${PIPESTATUS[@]}")
+        ((result[0] == 0)) || return 1
+        return "${result[1]}"
     }
-    say "$matches"
 }
 
 follow_log() {
     validate_log "$@"
-    tail -n 0 -F -- "$1" | while IFS= read -r line; do
-        if [[ $line == *"$2"* ]]; then say "$line"; fi
-    done
+    tail -n 0 -F -- "$1" | match_lines "$2"
 }

@@ -40,6 +40,9 @@ expect 3 "$cli" --config cfg logs log old
 expect 0 "$cli" --config cfg --lines 2 logs log old
 expect 3 s logs log 'a.*'
 expect 0 s logs log 'a.b'
+printf final >partial
+expect 0 s logs partial final
+[[ $(<out) == final ]]
 expect 1 s logs missing x
 echo 'count=$(touch owned)' >cfg
 expect 2 "$cli" --config cfg status
@@ -71,6 +74,8 @@ expect 0 s restore "$id" dest
 diff -r 'my data' dest
 [[ -L dest/link ]]
 expect 1 s restore "$id" dest
+expect 0 s restore "$id" $'dest\n'
+[[ -f $'dest\n/.hidden' ]]
 (
     flock -n 8
     expect 75 s snapshot 'my data'
