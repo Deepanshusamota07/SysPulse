@@ -1,19 +1,19 @@
 {
-  "phase": "local verification",
+  "phase": "push",
   "completed": [
     "setup",
     "CLI",
     "recovery",
     "tests",
-    "docs"
+    "docs",
+    "local verification"
   ],
   "pending": [
-    "local verification",
     "push"
   ],
-  "last_verified_commit": "f88a0870a5ac65e16527221fd6f6dba939ecc237",
-  "tests": "25 checks, config and README recovery example passed",
+  "last_verified_commit": "c8c22c20477c0ba0661bdf14cf596a7dc890f2e5",
+  "tests": "25 exit checks, integration assertions and README demo passed",
   "blockers": [
-    "GitHub rejected push credentials"
+    "GitHub HTTPS authentication failed. After reconnecting run git push -u origin main"
   ]
 }

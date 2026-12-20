@@ -1,8 +1,8 @@
 # SysPulse progress
 
-- **phase** local verification
-- **completed** setup, CLI, recovery, tests, docs
-- **pending** local verification, push
-- **last verified commit** f88a0870a5ac65e16527221fd6f6dba939ecc237
-- **tests** 25 checks,  config and README recovery example passed
-- **blockers** GitHub rejected push credentials
+- **phase** push
+- **completed** setup, CLI, recovery, tests, docs, local verification
+- **pending** push
+- **last verified commit** c8c22c20477c0ba0661bdf14cf596a7dc890f2e5
+- **tests** 25 exit checks,  integration assertions and README demo passed
+- **blockers** GitHub HTTPS authentication failed. After reconnecting run git push -u origin main
