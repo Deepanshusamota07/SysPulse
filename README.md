@@ -1,7 +1,7 @@
 # SysPulse
 
 Linux diagnostics and directory recovery for a terminal or cron job.
-A small C probe reads kernel and filesystem data. Bash handles sampling,
+Bash reads system metrics and handles sampling,
 log filters and snapshot transactions. No daemon or root privileges required.
 
 ## Single-file usage
@@ -10,17 +10,15 @@ The executable and all application logic live in [`syspulse.sh`](syspulse.sh).
 Copy just that file to a Linux machine and run `bash syspulse.sh --help`.
 The original `bin/syspulse` command is a symlink to the same script.
 
-Bash compiles the embedded C11 code on demand with `cc` and reuses it
-under `${XDG_CACHE_HOME:-$HOME/.cache}/syspulse/`. Use a private, executable
-cache directory. Make is optional for normal use.
+Run the Bash script directly. No C compiler or build step is required.
+Make is optional for running the tests.
 
-## Build and try
+## Quick start
 
-Use Linux with procfs, Bash 4.4+, a C11 compiler, Make, GNU coreutils
+Use Linux with procfs, Bash 4.4+, GNU coreutils
 and tar, gzip, procps, awk, diffutils and util-linux (flock).
 
 ```bash
-make
 make test
 export PATH="$PWD/bin:$PATH"
 syspulse status
@@ -62,7 +60,7 @@ Copy [the sample](syspulse.conf.example) to
 Options precede the command and override literal key=value settings.
 See [the manual](man/syspulse.1) for limits, paths and exit codes.
 
-The metrics section combines the embedded C probe, procfs and ps.
+The metrics section combines uname, df, procfs and ps.
 The log commands share one matcher. The snapshot section locks the store
 directory with flock, stages an archive, report and SHA-256 manifest, then
 renames the completed directory. Recovery verifies both files before

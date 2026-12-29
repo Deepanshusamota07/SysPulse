@@ -83,4 +83,7 @@ expect 0 s restore "$id" $'dest\n'
 echo changed >>"$store/$id/data.tar.gz"
 expect 1 s restore "$id" broken
 [[ ! -e broken ]]
+expect 0 s status
+grep -Eq '^root_available_mib=[0-9]+$' out
+grep -Fq "kernel=$(uname -r) arch=$(uname -m)" out
 echo "PASS ($checks exit checks plus locking, live follow and content assertions)"

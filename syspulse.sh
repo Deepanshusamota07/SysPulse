@@ -3,55 +3,8 @@ set -euo pipefail
 umask 077
 export LC_ALL=C
 
-# Native implementation. Keep the quoted delimiter so Bash leaves C intact.
-native_source() {
-    cat <<'END_NATIVE_C'
-#define _POSIX_C_SOURCE 200809L
-#include <stdio.h>
-#include <sys/statvfs.h>
-#include <sys/utsname.h>
-
-int main(void)
-{
-    struct utsname host;
-    struct statvfs disk;
-    if (uname(&host) || statvfs("/", &disk)) {
-        perror("probe");
-        return 1;
-    }
-    printf("host=%s kernel=%s arch=%s\n", host.nodename, host.release, host.machine);
-    printf("root_available_mib=%.0Lf\n",
-           (long double)disk.f_bavail * disk.f_frsize / 1048576);
-    return fflush(stdout) || ferror(stdout);
-}
-END_NATIVE_C
-}
-
-# Compile once per source revision. Publish atomically for concurrent runs.
-prepare_engine() {
-    local cache digest
-    cache="${XDG_CACHE_HOME:-$HOME/.cache}/syspulse"
-    digest=$(native_source | sha256sum)
-    engine="$cache/${digest%% *}"
-    mkdir -p -- "$cache"
-    if [[ ! -O $cache || -L $cache || $(stat -c %a -- "$cache") != 700 ]]; then
-        printf 'Expected a private cache directory (0700) at %s\n' "$cache" >&2
-        return 1
-    fi
-    if [[ ! -x $engine ]]; then
-        (
-            stage=$(mktemp -d -- "$cache/.compile.XXXXXXXX")
-            trap 'rm -rf -- "$stage"' EXIT
-            native_source | "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Wpedantic -x c - -o "$stage/program"
-            mv -fT -- "$stage/program" "$engine"
-        )
-    fi
-}
-
-if [[ ${1-} == --build ]]; then
-    prepare_engine
-    exit 0
-fi
+# Older checkouts used --build to prepare a binary. Bash runs directly.
+if [[ ${1-} == --build ]]; then exit 0; fi
 
 die() { printf 'syspulse: %s\n' "$2" >&2; exit "$1"; }
 say() { if ((!quiet)); then printf '%s%s%s\n' "$start" "$*" "$end"; fi; }
@@ -137,8 +90,11 @@ parse() {
 # --- Metrics ---
 metrics() {
     local probe load uptime memory
-    prepare_engine
-    probe=$("$engine")
+    local available host kernel arch
+    available=$(df -B1 --output=avail / | awk 'NR==2 {printf "%.0f",$1/1048576}')
+    probe=$(uname -nrm)
+    read -r host kernel arch <<< "$probe"
+    probe="host=$host kernel=$kernel arch=$arch"$'\n'"root_available_mib=$available"
     read -r load _ < /proc/loadavg
     read -r uptime _ < /proc/uptime
     memory=$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
